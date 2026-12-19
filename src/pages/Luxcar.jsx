@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { Cake, Baby, Gift, Upload, Users, CalendarDays, RefreshCw, Info, Search, Pencil, Trash2, X, Download, ShieldAlert, Save, ChevronRight, Plus } from 'lucide-react';
+import { Cake, Baby, Gift, Upload, Users, CalendarDays, RefreshCw, Info, Search, Pencil, Trash2, X, Download, ShieldAlert, Save, ChevronRight, Plus, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import firestoreDB from '../services/firestoreDB';
 import { useAuth } from '../contexts/AuthContext';
 import { parseLuxcarWorkbook, MESES_ES, diasParaCumple, descargarBackupLuxcar, nombreBackupLuxcar } from '../utils/luxcarParser';
+import { exportLuxcarPDF } from '../utils/exportUtils';
 
 const iconBox = (bg) => ({
   width: 42, height: 42, borderRadius: 12, background: bg,
@@ -398,6 +399,9 @@ export default function Luxcar() {
               <Plus size={14} /> Agregar
             </button>
           )}
+          <button className="lx-btn lx-btn-ghost" onClick={() => { exportLuxcarPDF(data); toast.success('PDF descargado'); }} title="Descargar PDF con las 3 listas">
+            <FileText size={14} /> PDF
+          </button>
           <button className="lx-btn lx-btn-ghost" onClick={hacerBackup} title="Descargar copia de seguridad en Excel">
             <Download size={14} /> Backup
           </button>
