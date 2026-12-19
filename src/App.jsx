@@ -22,22 +22,34 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function RoleRoute({ roles, children }) {
+  const { user } = useAuth();
+  if (roles && !roles.includes(user?.rol)) return <Navigate to={user?.rol === 'luxcar' ? '/luxcar' : '/'} replace />;
+  return children;
+}
+
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user?.rol === 'luxcar' ? '/luxcar' : '/dashboard'} replace />;
+}
+
 function AppRoutes() {
   const { user } = useAuth();
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+      <Route path="/login" element={user ? <Navigate to={user?.rol === 'luxcar' ? '/luxcar' : '/'} replace /> : <Login />} />
       <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-        <Route index element={<Dashboard />} />
-        <Route path="caja" element={<Caja />} />
-        <Route path="ventas" element={<Ventas />} />
-        <Route path="carga" element={<CargaExcel />} />
-        <Route path="reportes" element={<Reportes />} />
+        <Route index element={<HomeRedirect />} />
+        <Route path="dashboard" element={<RoleRoute roles={['admin', 'operador', 'user']}><Dashboard /></RoleRoute>} />
+        <Route path="caja" element={<RoleRoute roles={['admin', 'operador', 'user']}><Caja /></RoleRoute>} />
+        <Route path="ventas" element={<RoleRoute roles={['admin', 'operador', 'user']}><Ventas /></RoleRoute>} />
+        <Route path="carga" element={<RoleRoute roles={['admin', 'operador', 'user']}><CargaExcel /></RoleRoute>} />
+        <Route path="reportes" element={<RoleRoute roles={['admin', 'operador', 'user']}><Reportes /></RoleRoute>} />
         <Route path="luxcar" element={<Luxcar />} />
-        <Route path="codigos" element={<CodigosBarras />} />
-        <Route path="configuracion" element={<Configuracion />} />
-        <Route path="cierres" element={<CierresCaja />} />
-        <Route path="auditoria" element={<Auditoria />} />
+        <Route path="codigos" element={<RoleRoute roles={['admin', 'operador', 'user']}><CodigosBarras /></RoleRoute>} />
+        <Route path="configuracion" element={<RoleRoute roles={['admin', 'operador', 'user']}><Configuracion /></RoleRoute>} />
+        <Route path="cierres" element={<RoleRoute roles={['admin', 'operador', 'user']}><CierresCaja /></RoleRoute>} />
+        <Route path="auditoria" element={<RoleRoute roles={['admin', 'operador', 'user']}><Auditoria /></RoleRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

@@ -78,10 +78,10 @@ export default function Login() {
 
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.8rem', color: '#8b9bb4' }}>Email</label>
+              <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.8rem', color: '#8b9bb4' }}>Usuario / Email</label>
               <input
-                type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@glamours.com" required
+                type="text" value={email} onChange={(e) => setEmail(e.target.value)}
+                placeholder="usuario o email" required
                 style={{
                   width: '100%', padding: '10px 14px',
                   background: 'rgba(12,16,26,0.5)', border: '1px solid rgba(255,255,255,0.06)',

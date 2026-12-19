@@ -47,7 +47,8 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, []);
 
-  const login = async (email, password) => {
+  const login = async (emailOrUser, password) => {
+    const email = emailOrUser.includes('@') ? emailOrUser.trim() : `${emailOrUser.trim().toLowerCase()}@glamours.com`;
     const cred = await signInWithEmailAndPassword(auth, email, password);
     const userData = {
       uid: cred.user.uid,

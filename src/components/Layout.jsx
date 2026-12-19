@@ -8,20 +8,21 @@ import {
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/caja', label: 'Libro de Caja', icon: Wallet },
-  { path: '/ventas', label: 'Libro de Ventas', icon: ShoppingCart },
-  { path: '/carga', label: 'Carga Masiva', icon: Upload },
-  { path: '/reportes', label: 'Reportes', icon: FileBarChart },
-  { path: '/luxcar', label: 'Regalos Empresariales', icon: Gift },
-  { path: '/codigos', label: 'Codigos de Barras', icon: Barcode },
-  { path: '/cierres', label: 'Cierres de Caja', icon: Lock },
-  { path: '/configuracion', label: 'Configuracion', icon: Settings },
-  { path: '/auditoria', label: 'Auditoria', icon: ShieldCheck },
+  { path: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'operador', 'user'] },
+  { path: '/caja', label: 'Libro de Caja', icon: Wallet, roles: ['admin', 'operador', 'user'] },
+  { path: '/ventas', label: 'Libro de Ventas', icon: ShoppingCart, roles: ['admin', 'operador', 'user'] },
+  { path: '/carga', label: 'Carga Masiva', icon: Upload, roles: ['admin', 'operador', 'user'] },
+  { path: '/reportes', label: 'Reportes', icon: FileBarChart, roles: ['admin', 'operador', 'user'] },
+  { path: '/luxcar', label: 'Regalos Empresariales', icon: Gift, roles: ['admin', 'operador', 'user', 'luxcar'] },
+  { path: '/codigos', label: 'Codigos de Barras', icon: Barcode, roles: ['admin', 'operador', 'user'] },
+  { path: '/cierres', label: 'Cierres de Caja', icon: Lock, roles: ['admin', 'operador', 'user'] },
+  { path: '/configuracion', label: 'Configuracion', icon: Settings, roles: ['admin', 'operador', 'user'] },
+  { path: '/auditoria', label: 'Auditoria', icon: ShieldCheck, roles: ['admin', 'operador', 'user'] },
 ];
 
 const SECTION_TITLES = {
   '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/caja': 'Libro de Caja',
   '/ventas': 'Libro de Ventas',
   '/carga': 'Carga Masiva',
@@ -40,6 +41,7 @@ export default function Layout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [now, setNow] = useState(new Date());
+  const navItems = NAV_ITEMS.filter((item) => (item.roles || []).includes(user?.rol));
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -74,7 +76,7 @@ export default function Layout() {
         </div>
 
         <nav className="nav-menu">
-          {NAV_ITEMS.map(({ path, label, icon: Icon }) => (
+          {navItems.map(({ path, label, icon: Icon }) => (
             <a
               key={path}
               className={`nav-item ${location.pathname === path ? 'active' : ''}`}
