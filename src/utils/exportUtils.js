@@ -1,5 +1,5 @@
 ﻿import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import { saveAs } from 'file-saver';
 import * as XLSX from 'xlsx';
 import { formatCurrency } from './formatCurrency';
@@ -54,7 +54,7 @@ export function exportToPDF(data, columns, title, filename) {
     })
   );
 
-  doc.autoTable({
+  autoTable(doc, {
     head: [headers],
     body: bodyData,
     startY: 32,
@@ -82,19 +82,15 @@ export function exportLuxcarPDF(data) {
   const fechaLarga = ahora.toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' });
 
   const drawHeader = (subtitulo) => {
-    // top band
     doc.setFillColor(...DARK);
     doc.rect(0, 0, W, 34, 'F');
-    // gold accent line
     doc.setFillColor(...GOLD);
     doc.rect(0, 34, W, 1.8, 'F');
-    // subtle right accent
     doc.setFillColor(35, 40, 55);
     doc.rect(W - 70, 0, 70, 34, 'F');
     doc.setFillColor(...GOLD);
     doc.rect(W - 70, 0, 1.5, 34, 'F');
 
-    // brand
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(22);
     doc.setTextColor(255, 255, 255);
@@ -104,7 +100,6 @@ export function exportLuxcarPDF(data) {
     doc.setTextColor(200, 200, 200);
     doc.text('SISTEMA DE GESTION COMERCIAL', margin, 21);
 
-    // right side meta
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(...GOLD);
@@ -134,15 +129,15 @@ export function exportLuxcarPDF(data) {
     doc.setFontSize(13);
     doc.setTextColor(...DARK);
     doc.text(title, margin + 6, y + 1);
-    // count pill
     const label = `${count} registros`;
     doc.setFontSize(7.5);
+    const titleW = doc.getTextWidth(title);
     const tw = doc.getTextWidth(label) + 6;
     doc.setFillColor(...SOFT);
     doc.setDrawColor(220, 220, 220);
-    doc.roundedRect(margin + 6 + doc.getTextWidth(title) + 3, y - 4, tw, 6, 2, 2, 'FD');
+    doc.roundedRect(margin + 6 + titleW + 3, y - 4, tw, 6, 2, 2, 'FD');
     doc.setTextColor(90, 90, 90);
-    doc.text(label, margin + 6 + doc.getTextWidth(title) + 6, y + 0.2);
+    doc.text(label, margin + 6 + titleW + 6, y + 0.2);
     return y + 6;
   };
 
@@ -153,17 +148,15 @@ export function exportLuxcarPDF(data) {
   const navidad = (data.navidad || []).map((p, i) => ({ ...p, _i: i + 1 }))
     .sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
 
-  // Summary page header
   drawHeader('Listado general de clientes');
 
-  // summary cards
   const cards = [
     { label: 'Cumpleaños', value: cumple.length, sub: `${cumple.filter(p=>p.estado===1).length} activos`, rgb: [184, 134, 11] },
     { label: 'Día del Niño', value: nino.length, sub: 'registros', rgb: [79, 70, 229] },
     { label: 'Navidad', value: navidad.length, sub: 'registros', rgb: [185, 28, 28] },
   ];
   const cardW = (W - margin * 2 - 10) / 3;
-  let cy = 44;
+  const cy = 44;
   cards.forEach((c, i) => {
     const x = margin + i * (cardW + 5);
     doc.setFillColor(252, 252, 253);
@@ -191,49 +184,43 @@ export function exportLuxcarPDF(data) {
     styles: { fontSize: 8.2, cellPadding: 2.5, lineColor: [230, 230, 232], lineWidth: 0.2, textColor: [40, 40, 40], valign: 'middle' },
     alternateRowStyles: { fillColor: [250, 250, 252] },
     margin: { left: margin, right: margin, top: 42, bottom: 18 },
-    didDrawPage: (d) => {
-      // redraw header on new pages
-      if (d.pageNumber > 1) { /* header drawn below in loop */ }
-    },
   };
 
-  const drawSection = (title, rgb, head, body, after) => {
+  const drawSection = (title, rgb, head, body, columnStyles) => {
     if (y > H - 60) { doc.addPage(); drawHeader('Listado general de clientes'); y = 44; }
     y = sectionTitle(y, title, body.length, rgb);
-    doc.autoTable({
+    autoTable(doc, {
       ...tableBase,
       startY: y,
       head: [head],
       body: body.length ? body : [['—', 'Sin registros', '', '']],
       headStyles: { fillColor: rgb, textColor: [255,255,255], fontStyle: 'bold', fontSize: 8.2, halign: 'left' },
-      columnStyles: after.columnStyles,
+      columnStyles,
     });
-    y = doc.lastAutoTable.finalY + 10;
+    y = (doc.lastAutoTable?.finalY || y) + 10;
   };
 
   drawSection('Cumpleaños', [184, 134, 11],
     ['#', 'Nombre y Apellido', 'Fecha de cumpleaños', 'Estado'],
     cumple.map((p) => [p._i, p.nombre || '', `${p.dia} de ${MESES[p.mes] || ''}`, p.estado === 1 ? 'Activo' : 'A confirmar']),
-    { columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 85 }, 2: { cellWidth: 45 }, 3: { cellWidth: 30, halign: 'center' } } }
+    { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 85 }, 2: { cellWidth: 45 }, 3: { cellWidth: 30, halign: 'center' } }
   );
 
   drawSection('Día del Niño', [79, 70, 229],
     ['#', 'Nombre y Apellido', 'Fecha', ''],
     nino.map((p) => [p._i, p.nombre || '', p.fecha || '-', '']),
-    { columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 100 }, 2: { cellWidth: 35, halign: 'center' }, 3: { cellWidth: 25 } } }
+    { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 100 }, 2: { cellWidth: 35, halign: 'center' }, 3: { cellWidth: 25 } }
   );
 
   drawSection('Navidad', [185, 28, 28],
     ['#', 'Nombre y Apellido', 'Fecha', ''],
     navidad.map((p) => [p._i, p.nombre || '', p.fecha || '-', '']),
-    { columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 100 }, 2: { cellWidth: 35, halign: 'center' }, 3: { cellWidth: 25 } } }
+    { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 100 }, 2: { cellWidth: 35, halign: 'center' }, 3: { cellWidth: 25 } }
   );
 
-  // headers/footers on all pages
   const total = doc.internal.getNumberOfPages();
   for (let i = 1; i <= total; i++) {
     doc.setPage(i);
-    // redraw header for pages after first (autoTable may have added them)
     if (i > 1) drawHeader('Listado general de clientes');
     drawFooter(i, total);
   }
